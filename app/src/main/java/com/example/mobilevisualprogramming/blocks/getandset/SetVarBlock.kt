@@ -15,14 +15,14 @@ import java.util.*
 
 class SetVarBlock(
     override val variable: VariableData,
-    var availableVariables: List<VariableData>  // {"a" → 5, "b" → 10}
+    var availableVariables: List<VariableData>
 ) : VarBlock(variable) {
 
     private companion object {
         val CONTENT_PADDING = 8.dp
     }
-    var expression by mutableStateOf("")  // Введённое выражение
-    var error by mutableStateOf("")       // Ошибка (если есть)
+    var expression by mutableStateOf("")
+    var error by mutableStateOf("")
 
     private fun isBracketsValid(s: String): Boolean {
         var balance = 0

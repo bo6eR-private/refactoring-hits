@@ -17,8 +17,8 @@ class PrintValueBlock(
     private val availableVariables: List<VariableData>
 ) : Block(variable = VariableData("PrintBlock")) {
 
-    var variableName by mutableStateOf("")  // Имя переменной для вывода
-    var error by mutableStateOf("")        // Сообщение об ошибке
+    var variableName by mutableStateOf("")
+    var error by mutableStateOf("")
 
     fun execute() {
         error = ""

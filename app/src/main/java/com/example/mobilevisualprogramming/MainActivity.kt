@@ -54,16 +54,12 @@ class MainActivity : ComponentActivity() {
                 val showSetGetDialog = remember { mutableStateOf(false) }
                 val chosenVariableTemp = remember { mutableStateOf<VariableData?>(null) }
 
-                // Функция для обновления ID блоков по их X-позиции
                 fun updateBlockIdsByPosition()
                 {
-                    // Сортируем блоки по X-координате
                     val sortedBlocks = placedBlocks.sortedBy { it.variable.position.x }
-                    // Назначаем новые ID по порядку
                     sortedBlocks.forEachIndexed { index, block ->
                         block.id = index + 1
                     }
-                    // Обновляем nextBlockId
                     nextBlockId = placedBlocks.size + 1
                 }
 
@@ -150,7 +146,7 @@ class MainActivity : ComponentActivity() {
                             scope = scope,
                             draggingVar = draggingVar,
                             dragOffset = dragOffset,
-                            onBlockPositionChanged = { updateBlockIdsByPosition() } // Обновляем ID при изменении позиции
+                            onBlockPositionChanged = { updateBlockIdsByPosition() }
                         )
                     }
                 }
@@ -240,10 +236,8 @@ fun MainPage(
         ButtonOfMenuOpening(scope, variablesDrawerState)
         ButtonOfOperatorsOpening(scope, operatorsDrawerState)
 
-        // Добавляем кнопку Start
         Button(
             onClick = {
-                // Сортируем блоки по ID и выполняем их
                 val sortedBlocks = placedBlocks.sortedBy { it.id }
                 sortedBlocks.forEach { block ->
                     when (block) {

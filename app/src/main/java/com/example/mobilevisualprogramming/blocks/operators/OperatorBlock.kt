@@ -15,13 +15,12 @@ import com.example.mobilevisualprogramming.blocks.expressions.ExpressionEvaluato
 abstract class OperatorBlock(
     var availableVariables: List<VariableData>
 ) : Block(variable = VariableData("")) {
-    var targetVarName by mutableStateOf("") // Название переменной для изменения
-    var expression by mutableStateOf("")    // Выражение для операции
-    var error by mutableStateOf("")         // Сообщение об ошибке
+    var targetVarName by mutableStateOf("")
+    var expression by mutableStateOf("")
+    var error by mutableStateOf("")
 
     protected abstract val operatorSymbol: String
 
-    // Проверка скобок
     protected fun isBracketsValid(s: String): Boolean {
         var balance = 0
         for (char in s) {
@@ -36,7 +35,6 @@ abstract class OperatorBlock(
         return balance == 0
     }
 
-    // Вычисление выражения
     protected fun evaluateExpression(): Int {
         val fullExpression = "$targetVarName $operatorSymbol ($expression)"
         return ExpressionEvaluator.evaluate(fullExpression, availableVariables)
@@ -48,7 +46,6 @@ abstract class OperatorBlock(
             validateInputs()
             val result = evaluateExpression()
 
-            // Находим переменную по имени и обновляем ее значение
             val targetVariable = availableVariables.find { it.name == targetVarName }
             if (targetVariable != null) {
                 targetVariable.value = result
