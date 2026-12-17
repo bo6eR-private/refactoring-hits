@@ -10,6 +10,7 @@ import com.example.mobilevisualprogramming.blocks.Block
 import com.example.mobilevisualprogramming.blocks.VisualBlock
 import com.example.mobilevisualprogramming.main.VariableData
 import java.util.*
+import com.example.mobilevisualprogramming.blocks.expressions.ExpressionEvaluator
 
 abstract class OperatorBlock(
     var availableVariables: List<VariableData>
@@ -38,71 +39,8 @@ abstract class OperatorBlock(
     // Вычисление выражения
     protected fun evaluateExpression(): Int {
         val fullExpression = "$targetVarName $operatorSymbol ($expression)"
-
-        val replaced = Regex("[a-zA-Z_]\\w*").replace(fullExpression) {
-            availableVariables.find { variable -> variable.name == it.value }?.value?.toString()
-                ?: throw IllegalArgumentException("Переменная '${it.value}' не найдена")
-        }
-
-        if (Regex("[^0-9+\\-*/%().\\s]").containsMatchIn(replaced)) {
-            throw IllegalArgumentException("Недопустимые символы в выражении")
-        }
-
-        return evaluateRPN(toRPN(replaced))
+        return ExpressionEvaluator.evaluate(fullExpression, availableVariables)
     }
-
-    private fun toRPN(expr: String): List<String> {
-        val output = mutableListOf<String>()
-        val stack = Stack<String>()
-        val tokens = expr.replace(" ", "").split(Regex("(?<=[+\\-*/%()])|(?=[+\\-*/%()])"))
-
-        for (token in tokens) {
-            when {
-                token.matches(Regex("\\d+")) -> output.add(token)
-                token in listOf("+", "-", "*", "/", "%") -> {
-                    while (!stack.isEmpty() && stack.peek() != "(" &&
-                        precedence(stack.peek()) >= precedence(token)) {
-                        output.add(stack.pop())
-                    }
-                    stack.push(token)
-                }
-                token == "(" -> stack.push(token)
-                token == ")" -> {
-                    while (stack.peek() != "(") {
-                        output.add(stack.pop())
-                    }
-                    stack.pop()
-                }
-            }
-        }
-        while (!stack.isEmpty()) {
-            output.add(stack.pop())
-        }
-        return output
-    }
-
-    private fun precedence(op: String): Int = when (op) {
-        "+", "-" -> LOW_PRECEDENCE
-        "*", "/", "%" -> HIGH_PRECEDENCE
-        else -> UNKNOWN_PRECEDENCE
-    }
-
-    private fun evaluateRPN(rpn: List<String>): Int {
-        val stack = Stack<Int>()
-        for (token in rpn) {
-            when {
-                token.matches(Regex("\\d+")) -> stack.push(token.toInt())
-                else -> {
-                    val b = stack.pop()
-                    val a = stack.pop()
-                    stack.push(applyOperation(a, b, token))
-                }
-            }
-        }
-        return stack.pop()
-    }
-
-    protected abstract fun applyOperation(a: Int, b: Int, op: String): Int
 
     fun execute(): Boolean {
         error = ""
