@@ -90,9 +90,9 @@ abstract class OperatorBlock(
     }
 
     private fun precedence(op: String): Int = when (op) {
-        "+", "-" -> 1
-        "*", "/", "%" -> 2
-        else -> 0
+        "+", "-" -> LOW_PRECEDENCE
+        "*", "/", "%" -> HIGH_PRECEDENCE
+        else -> UNKNOWN_PRECEDENCE
     }
 
     private fun evaluateRPN(rpn: List<String>): Int {

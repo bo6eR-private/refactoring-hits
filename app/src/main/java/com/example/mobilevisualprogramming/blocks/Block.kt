@@ -6,7 +6,15 @@ import androidx.compose.runtime.*
 
 abstract class Block(open val variable: VariableData)
 {
-    var id by mutableIntStateOf(-1)
+    companion object {
+        private const val UNASSIGNED_ID = -1
+
+        public const val LOW_PRECEDENCE = 1
+        public const val HIGH_PRECEDENCE = 2
+        public const val UNKNOWN_PRECEDENCE = 0
+    }
+
+    var id by mutableIntStateOf(UNASSIGNED_ID)
 
     @Composable
     abstract fun Render()
