@@ -18,6 +18,8 @@ abstract class OperatorBlock(
     var expression by mutableStateOf("")    // Выражение для операции
     var error by mutableStateOf("")         // Сообщение об ошибке
 
+    protected abstract val operatorSymbol: String
+
     // Проверка скобок
     protected fun isBracketsValid(s: String): Boolean {
         var balance = 0
@@ -35,27 +37,17 @@ abstract class OperatorBlock(
 
     // Вычисление выражения
     protected fun evaluateExpression(): Int {
-        // Объединяем targetVarName и выражение в одну формулу
-        val fullExpression = when (this) {
-            is AdditionBlock -> "$targetVarName + ($expression)"
-            is SubtractionBlock -> "$targetVarName - ($expression)"
-            is MultiplicationBlock -> "$targetVarName * ($expression)"
-            is DivisionBlock -> "$targetVarName / ($expression)"
-            else -> throw IllegalStateException("Unknown operator type")
-        }
+        val fullExpression = "$targetVarName $operatorSymbol ($expression)"
 
-        // Заменяем переменные на значения
         val replaced = Regex("[a-zA-Z_]\\w*").replace(fullExpression) {
             availableVariables.find { variable -> variable.name == it.value }?.value?.toString()
                 ?: throw IllegalArgumentException("Переменная '${it.value}' не найдена")
         }
 
-        // Проверка на недопустимые символы
         if (Regex("[^0-9+\\-*/%().\\s]").containsMatchIn(replaced)) {
             throw IllegalArgumentException("Недопустимые символы в выражении")
         }
 
-        // Конвертируем в ОПН и вычисляем
         return evaluateRPN(toRPN(replaced))
     }
 
