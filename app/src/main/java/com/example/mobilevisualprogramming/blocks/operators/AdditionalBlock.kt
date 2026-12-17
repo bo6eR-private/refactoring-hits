@@ -7,10 +7,5 @@ class AdditionBlock(
 
     override val operatorSymbol = "+"
 
-    override fun applyOperation(a: Int, b: Int, op: String): Int = when (op) {
-        "+" -> a + b
-        else -> throw IllegalArgumentException("Unsupported operation: $op")
-    }
-
     override fun getOperatorTitle(): String = "Сложение (+)"
 }

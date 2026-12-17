@@ -7,13 +7,5 @@ class DivisionBlock(
 ) : OperatorBlock(availableVariables) {
     override val operatorSymbol = "/"
 
-    override fun applyOperation(a: Int, b: Int, op: String): Int = when (op) {
-        "/" -> {
-            if (b == 0) throw ArithmeticException("Деление на ноль")
-            a / b
-        }
-        else -> throw IllegalArgumentException("Unsupported operation: $op")
-    }
-
     override fun getOperatorTitle(): String = "Деление (/)"
 }
