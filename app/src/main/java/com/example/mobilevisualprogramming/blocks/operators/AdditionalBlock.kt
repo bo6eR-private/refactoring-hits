@@ -5,6 +5,8 @@ class AdditionBlock(
     availableVariables: List<VariableData>
 ) : OperatorBlock(availableVariables) {
 
+    override val operatorSymbol = "+"
+
     override fun applyOperation(a: Int, b: Int, op: String): Int = when (op) {
         "+" -> a + b
         else -> throw IllegalArgumentException("Unsupported operation: $op")

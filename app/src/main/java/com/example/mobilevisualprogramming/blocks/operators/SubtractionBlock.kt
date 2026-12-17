@@ -5,6 +5,7 @@ import com.example.mobilevisualprogramming.main.VariableData
 class SubtractionBlock(
     availableVariables: List<VariableData>
 ) : OperatorBlock(availableVariables) {
+    override val operatorSymbol = "-"
 
     override fun applyOperation(a: Int, b: Int, op: String): Int = when (op) {
         "-" -> a - b
