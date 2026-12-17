@@ -17,6 +17,10 @@ class SetVarBlock(
     override val variable: VariableData,
     var availableVariables: List<VariableData>  // {"a" → 5, "b" → 10}
 ) : VarBlock(variable) {
+
+    private companion object {
+        val CONTENT_PADDING = 8.dp
+    }
     var expression by mutableStateOf("")  // Введённое выражение
     var error by mutableStateOf("")       // Ошибка (если есть)
 
@@ -84,9 +88,9 @@ class SetVarBlock(
 
     private fun precedence(op: String): Int {
         return when (op) {
-            "+", "-" -> 1
-            "*", "/", "%" -> 2
-            else -> 0
+            "+", "-" -> LOW_PRECEDENCE
+            "*", "/", "%" -> HIGH_PRECEDENCE
+            else -> UNKNOWN_PRECEDENCE
         }
     }
 
@@ -127,7 +131,7 @@ class SetVarBlock(
 
     @Composable
     override fun RenderContent() {
-        Column(modifier = Modifier.padding(8.dp)) {
+        Column(modifier = Modifier.padding(CONTENT_PADDING)) {
             Text("Присвоить: ${variable.name} = ")
             TextField(
                 value = expression,
