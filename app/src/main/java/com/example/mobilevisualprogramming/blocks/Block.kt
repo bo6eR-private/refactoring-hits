@@ -18,4 +18,6 @@ abstract class Block(open val variable: VariableData)
 
     @Composable
     abstract fun Render()
+
+    abstract fun execute()
 }

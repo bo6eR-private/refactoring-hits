@@ -20,7 +20,7 @@ class PrintValueBlock(
     var variableName by mutableStateOf("")
     var error by mutableStateOf("")
 
-    fun execute() {
+    override fun execute() {
         error = ""
         try {
             if (variableName.isBlank()) {

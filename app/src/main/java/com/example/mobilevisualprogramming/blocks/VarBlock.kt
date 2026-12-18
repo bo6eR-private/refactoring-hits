@@ -25,4 +25,7 @@ open class VarBlock(override val variable: VariableData) : Block(variable) {
         }.Render()
     }
 
+    override fun execute() {
+        TODO("Not yet implemented")
+    }
 }

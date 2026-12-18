@@ -116,7 +116,7 @@ class SetVarBlock(
         return stack.pop()
     }
 
-    fun execute() {
+    override fun execute() {
         error = ""
         try {
             if (!isBracketsValid(expression)) {

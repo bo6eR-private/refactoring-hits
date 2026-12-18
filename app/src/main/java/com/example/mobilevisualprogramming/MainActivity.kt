@@ -130,11 +130,7 @@ fun MainPage(
             onClick = {
                 val sortedBlocks = placedBlocks.sortedBy { it.id }
                 sortedBlocks.forEach { block ->
-                    when (block) {
-                        is OperatorBlock -> block.execute()
-                        is SetVarBlock -> block.execute()
-                        is PrintValueBlock -> block.execute()
-                    }
+                    block.execute()
                 }
             },
             modifier = Modifier

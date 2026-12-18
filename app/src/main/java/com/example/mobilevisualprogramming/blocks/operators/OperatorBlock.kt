@@ -40,7 +40,7 @@ abstract class OperatorBlock(
         return ExpressionEvaluator.evaluate(fullExpression, availableVariables)
     }
 
-    fun execute(): Boolean {
+    override fun execute() {
         error = ""
         return try {
             validateInputs()
@@ -49,14 +49,11 @@ abstract class OperatorBlock(
             val targetVariable = availableVariables.find { it.name == targetVarName }
             if (targetVariable != null) {
                 targetVariable.value = result
-                true
             } else {
                 error = "Ошибка: Переменная '$targetVarName' не найдена"
-                false
             }
         } catch (e: Exception) {
             error = "Ошибка: ${e.message}"
-            false
         }
     }
 
