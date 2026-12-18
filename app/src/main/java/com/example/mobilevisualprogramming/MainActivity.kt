@@ -39,117 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
-                var variableList by remember { mutableStateOf(listOf<VariableData>()) }
-                val placedBlocks = remember { mutableStateListOf<Block>() }
-                var nextBlockId by remember { mutableStateOf(1) }
-
-                val draggingVar = remember { mutableStateOf<VariableData?>(null) }
-                val dragOffset = remember { mutableStateOf(Offset.Zero) }
-
-                val variablesDrawerState = rememberDrawerState(DrawerValue.Closed)
-                val operatorsDrawerState = rememberDrawerState(DrawerValue.Closed)
-                val scope = rememberCoroutineScope()
-
-                val showAddDialog = remember { mutableStateOf(false) }
-                val showSetGetDialog = remember { mutableStateOf(false) }
-                val chosenVariableTemp = remember { mutableStateOf<VariableData?>(null) }
-
-                fun updateBlockIdsByPosition()
-                {
-                    val sortedBlocks = placedBlocks.sortedBy { it.variable.position.x }
-                    sortedBlocks.forEachIndexed { index, block ->
-                        block.id = index + 1
-                    }
-                    nextBlockId = placedBlocks.size + 1
-                }
-
-                val operatorsList = listOf(
-                    "+" to { vars: List<VariableData> -> AdditionBlock(vars) },
-                    "-" to { vars: List<VariableData> -> SubtractionBlock(vars) },
-                    "*" to { vars: List<VariableData> -> MultiplicationBlock(vars) },
-                    "/" to { vars: List<VariableData> -> DivisionBlock(vars) },
-                )
-
-                AddVariableDialog(show = showAddDialog.value, onAdd = {
-                    variableList = variableList + it
-                    placedBlocks.forEach { block ->
-                        if (block is OperatorBlock) {
-                            block.availableVariables = variableList
-                        }
-                    } }, onDismiss = { showAddDialog.value = false })
-
-                SetGetChoiceMessage(show = showSetGetDialog,
-                    onChoice = { isGet ->
-                        chosenVariableTemp.value?.let { variable ->
-                            val newVariable = VariableData(
-                                name = variable.name,
-                                value = variable.value,
-                                position = dragOffset.value
-                            )
-                            val block = if (isGet) GetVarBlock(newVariable)
-                            else SetVarBlock(newVariable, variableList)
-                            block.id = nextBlockId++
-                            placedBlocks.add(block)
-                            updateBlockIdsByPosition()
-                        }
-                        showSetGetDialog.value = false
-                        chosenVariableTemp.value = null
-                    }
-                )
-
-                ModalNavigationDrawer(
-                    drawerState = variablesDrawerState,
-                    drawerContent = {
-                        ModalDrawerSheet(
-                            modifier = Modifier.width(300.dp),
-                            drawerContainerColor = Color.DarkGray
-                        ) {
-                            DrawerMenuContent(
-                                variableList = variableList,
-                                showAddDialog = showAddDialog,
-                                draggingVar = draggingVar,
-                                dragOffset = dragOffset,
-                                onVarDropped = { variable ->
-                                    chosenVariableTemp.value = variable
-                                    showSetGetDialog.value = true
-                                },
-                                drawerState = variablesDrawerState,
-                                scope = scope
-                            )
-                        }
-                    }
-                ) {
-                    ModalNavigationDrawer(
-                        drawerState = operatorsDrawerState,
-                        drawerContent = {
-                            ModalDrawerSheet(
-                                modifier = Modifier.width(250.dp),
-                                drawerContainerColor = Color(0xFFE0E0E0)
-                            ) {
-                                OperatorsMenuContent(
-                                    operatorsList = operatorsList,
-                                    onOperatorSelected = { creator ->
-                                        val operator = creator(variableList)
-                                        operator.id = nextBlockId++
-                                        placedBlocks.add(operator)
-                                        updateBlockIdsByPosition()
-                                    }
-                                )
-                            }
-                        },
-                        gesturesEnabled = operatorsDrawerState.isOpen
-                    ) {
-                        MainPage(
-                            placedBlocks = placedBlocks,
-                            variablesDrawerState = variablesDrawerState,
-                            operatorsDrawerState = operatorsDrawerState,
-                            scope = scope,
-                            draggingVar = draggingVar,
-                            dragOffset = dragOffset,
-                            onBlockPositionChanged = { updateBlockIdsByPosition() }
-                        )
-                    }
-                }
+                AppContent()
             }
         }
     }
@@ -385,6 +275,160 @@ fun DrawerMenuContent(
                             }
                         )
                     }
+            )
+        }
+    }
+}
+@Composable
+private fun AppContent() {
+    var variableList by remember { mutableStateOf(listOf<VariableData>()) }
+    val placedBlocks = remember { mutableStateListOf<Block>() }
+    var nextBlockId by remember { mutableStateOf(1) }
+
+    val draggingVar = remember { mutableStateOf<VariableData?>(null) }
+    val dragOffset = remember { mutableStateOf(Offset.Zero) }
+
+    val variablesDrawerState = rememberDrawerState(DrawerValue.Closed)
+    val operatorsDrawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    val showAddDialog = remember { mutableStateOf(false) }
+    val showSetGetDialog = remember { mutableStateOf(false) }
+    val chosenVariableTemp = remember { mutableStateOf<VariableData?>(null) }
+
+    fun updateBlockIdsByPosition() {
+        val sortedBlocks = placedBlocks.sortedBy { it.variable.position.x }
+        sortedBlocks.forEachIndexed { index, block ->
+            block.id = index + 1
+        }
+        nextBlockId = placedBlocks.size + 1
+    }
+
+    val operatorsList = listOf(
+        "+" to { vars: List<VariableData> -> AdditionBlock(vars) },
+        "-" to { vars: List<VariableData> -> SubtractionBlock(vars) },
+        "*" to { vars: List<VariableData> -> MultiplicationBlock(vars) },
+        "/" to { vars: List<VariableData> -> DivisionBlock(vars) },
+    )
+
+    AddVariableDialog(
+        show = showAddDialog.value,
+        onAdd = {
+            variableList = variableList + it
+            placedBlocks.forEach { block ->
+                if (block is OperatorBlock) {
+                    block.availableVariables = variableList
+                }
+            }
+        },
+        onDismiss = { showAddDialog.value = false }
+    )
+
+    SetGetChoiceMessage(
+        show = showSetGetDialog,
+        onChoice = { isGet ->
+            chosenVariableTemp.value?.let { variable ->
+                val newVariable = VariableData(
+                    name = variable.name,
+                    value = variable.value,
+                    position = dragOffset.value
+                )
+                val block = if (isGet) GetVarBlock(newVariable)
+                else SetVarBlock(newVariable, variableList)
+
+                block.id = nextBlockId++
+                placedBlocks.add(block)
+                updateBlockIdsByPosition()
+            }
+            showSetGetDialog.value = false
+            chosenVariableTemp.value = null
+        }
+    )
+
+    AppDrawers(
+        variableList = variableList,
+        placedBlocks = placedBlocks,
+        operatorsList = operatorsList,
+        variablesDrawerState = variablesDrawerState,
+        operatorsDrawerState = operatorsDrawerState,
+        scope = scope,
+        draggingVar = draggingVar,
+        dragOffset = dragOffset,
+        showAddDialog = showAddDialog,
+        chosenVariableTemp = chosenVariableTemp,
+        showSetGetDialog = showSetGetDialog,
+        onBlockPositionChanged = { updateBlockIdsByPosition() },
+        onOperatorSelected = { creator ->
+            val operator = creator(variableList)
+            operator.id = nextBlockId++
+            placedBlocks.add(operator)
+            updateBlockIdsByPosition()
+        }
+    )
+}
+
+
+@Composable
+private fun AppDrawers(
+    variableList: List<VariableData>,
+    placedBlocks: List<Block>,
+    operatorsList: List<Pair<String, (List<VariableData>) -> OperatorBlock>>,
+    variablesDrawerState: DrawerState,
+    operatorsDrawerState: DrawerState,
+    scope: CoroutineScope,
+    draggingVar: MutableState<VariableData?>,
+    dragOffset: MutableState<Offset>,
+    showAddDialog: MutableState<Boolean>,
+    chosenVariableTemp: MutableState<VariableData?>,
+    showSetGetDialog: MutableState<Boolean>,
+    onBlockPositionChanged: () -> Unit,
+    onOperatorSelected: ((List<VariableData>) -> OperatorBlock) -> Unit
+) {
+    ModalNavigationDrawer(
+        drawerState = variablesDrawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                modifier = Modifier.width(300.dp),
+                drawerContainerColor = Color.DarkGray
+            ) {
+                DrawerMenuContent(
+                    variableList = variableList,
+                    showAddDialog = showAddDialog,
+                    draggingVar = draggingVar,
+                    dragOffset = dragOffset,
+                    onVarDropped = { variable ->
+                        chosenVariableTemp.value = variable
+                        showSetGetDialog.value = true
+                    },
+                    drawerState = variablesDrawerState,
+                    scope = scope
+                )
+            }
+        }
+    ) {
+        ModalNavigationDrawer(
+            drawerState = operatorsDrawerState,
+            drawerContent = {
+                ModalDrawerSheet(
+                    modifier = Modifier.width(250.dp),
+                    drawerContainerColor = Color(0xFFE0E0E0)
+                ) {
+                    OperatorsMenuContent(
+                        operatorsList = operatorsList,
+                        onOperatorSelected = onOperatorSelected
+                    )
+                }
+            },
+            gesturesEnabled = operatorsDrawerState.isOpen
+        ) {
+            MainPage(
+                placedBlocks = placedBlocks,
+                variablesDrawerState = variablesDrawerState,
+                operatorsDrawerState = operatorsDrawerState,
+                scope = scope,
+                draggingVar = draggingVar,
+                dragOffset = dragOffset,
+                onBlockPositionChanged = onBlockPositionChanged
             )
         }
     }
