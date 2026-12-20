@@ -12,6 +12,7 @@ import com.example.mobilevisualprogramming.blocks.VisualBlock
 import com.example.mobilevisualprogramming.main.VariableData
 import java.util.*
 import com.example.mobilevisualprogramming.blocks.expressions.ExpressionEvaluator
+import com.example.mobilevisualprogramming.blocks.operators.OperatorBlockContent.OperatorBlockContent
 
 abstract class OperatorBlock(
     var availableVariables: List<VariableData>
@@ -60,33 +61,15 @@ abstract class OperatorBlock(
 
     @Composable
     override fun Render() {
-        VisualBlock(
+        OperatorBlockContent(
             title = getOperatorTitle(),
-            modifier = Modifier.padding(8.dp),
-            blockId = id
-        ) {
-            Column(modifier = Modifier.padding(8.dp)) {
-                Text("Переменная:")
-                TextField(
-                    value = targetVarName,
-                    onValueChange = { targetVarName = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text("Выражение:")
-                TextField(
-                    value = expression,
-                    onValueChange = { expression = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                if (error.isNotEmpty()) {
-                    Text(text = error, color = Color.Red)
-                }
-            }
-        }.Render()
+            blockId = id,
+            targetVarName = targetVarName,
+            expression = expression,
+            error = error,
+            onTargetVarNameChange = { targetVarName = it },
+            onExpressionChange = { expression = it }
+        )
     }
 
     protected fun validateInputs() {
