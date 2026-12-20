@@ -4,6 +4,10 @@ import androidx.compose.runtime.Composable
 import com.example.mobilevisualprogramming.main.VariableData
 import androidx.compose.runtime.*
 
+interface ExecutableBlock {
+    fun execute()
+}
+
 abstract class Block(open val variable: VariableData)
 {
     companion object {
@@ -18,6 +22,4 @@ abstract class Block(open val variable: VariableData)
 
     @Composable
     abstract fun Render()
-
-    abstract fun execute()
 }

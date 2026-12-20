@@ -8,7 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.mobilevisualprogramming.main.VariableData
 
-open class VarBlock(override val variable: VariableData) : Block(variable) {
+open class VarBlock(override val variable: VariableData) : Block(variable),
+    ExecutableBlock {
     @Composable
     open fun RenderContent() {
         Text("Значение: ${variable.value}", style = MaterialTheme.typography.bodyMedium)

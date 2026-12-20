@@ -129,9 +129,11 @@ fun MainPage(
         Button(
             onClick = {
                 val sortedBlocks = placedBlocks.sortedBy { it.id }
-                sortedBlocks.forEach { block ->
-                    block.execute()
-                }
+                sortedBlocks
+                    .filterIsInstance<ExecutableBlock>()
+                    .forEach { block ->
+                        block.execute()
+                    }
             },
             modifier = Modifier
                 .align(Alignment.TopCenter)

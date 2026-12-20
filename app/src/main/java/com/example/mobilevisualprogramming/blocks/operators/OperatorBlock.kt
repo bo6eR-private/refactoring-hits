@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.mobilevisualprogramming.blocks.Block
+import com.example.mobilevisualprogramming.blocks.ExecutableBlock
 import com.example.mobilevisualprogramming.blocks.VisualBlock
 import com.example.mobilevisualprogramming.main.VariableData
 import java.util.*
@@ -14,7 +15,7 @@ import com.example.mobilevisualprogramming.blocks.expressions.ExpressionEvaluato
 
 abstract class OperatorBlock(
     var availableVariables: List<VariableData>
-) : Block(variable = VariableData("")) {
+) : Block(variable = VariableData("")), ExecutableBlock {
     var targetVarName by mutableStateOf("")
     var expression by mutableStateOf("")
     var error by mutableStateOf("")
