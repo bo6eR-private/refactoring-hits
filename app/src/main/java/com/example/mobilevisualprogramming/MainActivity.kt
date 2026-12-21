@@ -34,6 +34,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+data class OperatorDefinition(
+    val symbol: String,
+    val create: (List<VariableData>) -> OperatorBlock
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,7 +152,7 @@ fun MainPage(
 
 @Composable
 fun OperatorsMenuContent(
-    operatorsList: List<Pair<String, (List<VariableData>) -> OperatorBlock>>,
+    operatorsList: List<OperatorDefinition>,
     onOperatorSelected: ((List<VariableData>) -> OperatorBlock) -> Unit
 ) {
     Column(
@@ -303,10 +308,10 @@ private fun AppContent() {
     }
 
     val operatorsList = listOf(
-        "+" to { vars: List<VariableData> -> AdditionBlock(vars) },
-        "-" to { vars: List<VariableData> -> SubtractionBlock(vars) },
-        "*" to { vars: List<VariableData> -> MultiplicationBlock(vars) },
-        "/" to { vars: List<VariableData> -> DivisionBlock(vars) },
+        OperatorDefinition("+") { AdditionBlock(it) },
+        OperatorDefinition("-") { SubtractionBlock(it) },
+        OperatorDefinition("*") { MultiplicationBlock(it) },
+        OperatorDefinition("/") { DivisionBlock(it) }
     )
 
     AddVariableDialog(
@@ -370,7 +375,7 @@ private fun AppContent() {
 private fun AppDrawers(
     variableList: List<VariableData>,
     placedBlocks: List<Block>,
-    operatorsList: List<Pair<String, (List<VariableData>) -> OperatorBlock>>,
+    operatorsList: List<OperatorDefinition>,
     variablesDrawerState: DrawerState,
     operatorsDrawerState: DrawerState,
     scope: CoroutineScope,
