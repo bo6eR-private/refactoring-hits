@@ -39,6 +39,11 @@ data class OperatorDefinition(
     val create: (List<VariableData>) -> OperatorBlock
 )
 
+class VariableDragState {
+    var draggingVar by mutableStateOf<VariableData?>(null)
+    var dragOffset by mutableStateOf(Offset.Zero)
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,8 +61,7 @@ fun MainPage(
     variablesDrawerState: DrawerState,
     operatorsDrawerState: DrawerState,
     scope: CoroutineScope,
-    draggingVar: MutableState<VariableData?>,
-    dragOffset: MutableState<Offset>,
+    dragState: VariableDragState,
     onBlockPositionChanged: () -> Unit
 ) {
     var scale by remember { mutableStateOf(1f) }
@@ -106,13 +110,13 @@ fun MainPage(
             }
         }
 
-        draggingVar.value?.let { variable ->
+        dragState.draggingVar?.let { variable ->
             Box(
                 modifier = Modifier
                     .offset {
                         IntOffset(
-                            dragOffset.value.x.roundToInt(),
-                            dragOffset.value.y.roundToInt()
+                            dragState.dragOffset.x.roundToInt(),
+                            dragState.dragOffset.y.roundToInt()
                         )
                     }
                     .zIndex(1f)
@@ -216,8 +220,7 @@ fun BoxScope.ButtonOfMenuOpening(scope: CoroutineScope, drawerState: DrawerState
 fun DrawerMenuContent(
     variableList: List<VariableData>,
     showAddDialog: MutableState<Boolean>,
-    draggingVar: MutableState<VariableData?>,
-    dragOffset: MutableState<Offset>,
+    dragState: VariableDragState,
     onVarDropped: (VariableData) -> Unit,
     drawerState: DrawerState,
     scope: CoroutineScope
@@ -259,22 +262,22 @@ fun DrawerMenuContent(
                     .pointerInput(variable) {
                         detectDragGestures(
                             onDragStart = {
-                                draggingVar.value = variable
-                                dragOffset.value = it
+                                dragState.draggingVar = variable
+                                dragState.dragOffset = it
                                 scope.launch { drawerState.close() }
                             },
                             onDrag = { change, offset ->
                                 change.consume()
-                                dragOffset.value += offset
+                                dragState.dragOffset += offset
                             },
                             onDragEnd = {
                                 onVarDropped(variable)
-                                draggingVar.value = null
-                                dragOffset.value = Offset.Zero
+                                dragState.draggingVar = null
+                                dragState.dragOffset = Offset.Zero
                             },
                             onDragCancel = {
-                                draggingVar.value = null
-                                dragOffset.value = Offset.Zero
+                                dragState.draggingVar = null
+                                dragState.dragOffset = Offset.Zero
                             }
                         )
                     }
@@ -288,8 +291,7 @@ private fun AppContent() {
     val placedBlocks = remember { mutableStateListOf<Block>() }
     var nextBlockId by remember { mutableStateOf(1) }
 
-    val draggingVar = remember { mutableStateOf<VariableData?>(null) }
-    val dragOffset = remember { mutableStateOf(Offset.Zero) }
+    val dragState = remember { VariableDragState() }
 
     val variablesDrawerState = rememberDrawerState(DrawerValue.Closed)
     val operatorsDrawerState = rememberDrawerState(DrawerValue.Closed)
@@ -334,7 +336,7 @@ private fun AppContent() {
                 val newVariable = VariableData(
                     name = variable.name,
                     value = variable.value,
-                    position = dragOffset.value
+                    position = dragState.dragOffset
                 )
                 val block = if (isGet) GetVarBlock(newVariable)
                 else SetVarBlock(newVariable, variableList)
@@ -355,8 +357,7 @@ private fun AppContent() {
         variablesDrawerState = variablesDrawerState,
         operatorsDrawerState = operatorsDrawerState,
         scope = scope,
-        draggingVar = draggingVar,
-        dragOffset = dragOffset,
+        dragState = dragState,
         showAddDialog = showAddDialog,
         chosenVariableTemp = chosenVariableTemp,
         showSetGetDialog = showSetGetDialog,
@@ -379,8 +380,7 @@ private fun AppDrawers(
     variablesDrawerState: DrawerState,
     operatorsDrawerState: DrawerState,
     scope: CoroutineScope,
-    draggingVar: MutableState<VariableData?>,
-    dragOffset: MutableState<Offset>,
+    dragState: VariableDragState,
     showAddDialog: MutableState<Boolean>,
     chosenVariableTemp: MutableState<VariableData?>,
     showSetGetDialog: MutableState<Boolean>,
@@ -397,8 +397,7 @@ private fun AppDrawers(
                 DrawerMenuContent(
                     variableList = variableList,
                     showAddDialog = showAddDialog,
-                    draggingVar = draggingVar,
-                    dragOffset = dragOffset,
+                    dragState = dragState,
                     onVarDropped = { variable ->
                         chosenVariableTemp.value = variable
                         showSetGetDialog.value = true
@@ -429,8 +428,7 @@ private fun AppDrawers(
                 variablesDrawerState = variablesDrawerState,
                 operatorsDrawerState = operatorsDrawerState,
                 scope = scope,
-                draggingVar = draggingVar,
-                dragOffset = dragOffset,
+                dragState = dragState,
                 onBlockPositionChanged = onBlockPositionChanged
             )
         }
