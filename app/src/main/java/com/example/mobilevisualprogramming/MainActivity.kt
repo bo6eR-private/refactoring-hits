@@ -331,15 +331,17 @@ private fun AppContent() {
 
     SetGetChoiceMessage(
         show = showSetGetDialog,
-        onChoice = { isGet ->
+        onChoice = { type ->
             chosenVariableTemp.value?.let { variable ->
                 val newVariable = VariableData(
                     name = variable.name,
                     value = variable.value,
                     position = dragState.dragOffset
                 )
-                val block = if (isGet) GetVarBlock(newVariable)
-                else SetVarBlock(newVariable, variableList)
+                val block = when (type) {
+                    VariableBlockType.GET -> GetVarBlock(newVariable)
+                    VariableBlockType.SET -> SetVarBlock(newVariable, variableList)
+                }
 
                 block.id = nextBlockId++
                 placedBlocks.add(block)

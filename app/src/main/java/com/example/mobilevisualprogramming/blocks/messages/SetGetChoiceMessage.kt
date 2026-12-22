@@ -13,10 +13,15 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
+enum class VariableBlockType {
+    GET,
+    SET
+}
+
 @Composable
 fun SetGetChoiceMessage(
     show: MutableState<Boolean>,
-    onChoice: (isGet: Boolean) -> Unit
+    onChoice: (VariableBlockType) -> Unit
 ) {
     if (show.value) {
         Dialog(onDismissRequest = { show.value = false }) {
@@ -34,13 +39,13 @@ fun SetGetChoiceMessage(
                         modifier = androidx.compose.ui.Modifier.fillMaxWidth()
                     ) {
                         Button(onClick = {
-                            onChoice(true)
+                            onChoice(VariableBlockType.GET)
                             show.value = false
                         }) {
                             Text("Get")
                         }
                         Button(onClick = {
-                            onChoice(false)
+                            onChoice(VariableBlockType.SET)
                             show.value = false
                         }) {
                             Text("Set")
