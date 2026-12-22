@@ -30,6 +30,7 @@ import com.example.mobilevisualprogramming.blocks.operators.*
 import com.example.mobilevisualprogramming.blocks.getandset.GetVarBlock
 import com.example.mobilevisualprogramming.blocks.getandset.SetVarBlock
 import com.example.mobilevisualprogramming.blocks.operations.PrintValueBlock
+import com.example.mobilevisualprogramming.main.BlockManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -290,6 +291,7 @@ private fun AppContent() {
     var variableList by remember { mutableStateOf(listOf<VariableData>()) }
     val placedBlocks = remember { mutableStateListOf<Block>() }
     var nextBlockId by remember { mutableStateOf(1) }
+    val blockManager = remember { BlockManager() }
 
     val dragState = remember { VariableDragState() }
 
@@ -302,11 +304,7 @@ private fun AppContent() {
     val chosenVariableTemp = remember { mutableStateOf<VariableData?>(null) }
 
     fun updateBlockIdsByPosition() {
-        val sortedBlocks = placedBlocks.sortedBy { it.variable.position.x }
-        sortedBlocks.forEachIndexed { index, block ->
-            block.id = index + 1
-        }
-        nextBlockId = placedBlocks.size + 1
+        nextBlockId = blockManager.updateBlockIds(placedBlocks)
     }
 
     val operatorsList = listOf(
@@ -319,12 +317,7 @@ private fun AppContent() {
     AddVariableDialog(
         show = showAddDialog.value,
         onAdd = {
-            variableList = variableList + it
-            placedBlocks.forEach { block ->
-                if (block is OperatorBlock) {
-                    block.availableVariables = variableList
-                }
-            }
+            blockManager.updateAvailableVariables(placedBlocks, variableList)
         },
         onDismiss = { showAddDialog.value = false }
     )
