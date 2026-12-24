@@ -1,7 +1,6 @@
 package com.example.mobilevisualprogramming.main
 
 import com.example.mobilevisualprogramming.blocks.Block
-import com.example.mobilevisualprogramming.blocks.operators.OperatorBlock
 
 class BlockManager {
     fun updateBlockIds(blocks: List<Block>): Int {
@@ -18,7 +17,7 @@ class BlockManager {
         blocks: List<Block>,
         variables: List<VariableData>
     ) {
-        blocks.filterIsInstance<OperatorBlock>().forEach {
+        blocks.filterIsInstance<VariableAwareBlock>().forEach {
             it.availableVariables = variables
         }
     }

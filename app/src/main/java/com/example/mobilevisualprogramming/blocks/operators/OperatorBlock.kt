@@ -13,10 +13,11 @@ import com.example.mobilevisualprogramming.main.VariableData
 import java.util.*
 import com.example.mobilevisualprogramming.blocks.expressions.ExpressionEvaluator
 import com.example.mobilevisualprogramming.blocks.operators.OperatorBlockContent.OperatorBlockContent
+import com.example.mobilevisualprogramming.main.VariableAwareBlock
 
 abstract class OperatorBlock(
-    var availableVariables: List<VariableData>
-) : Block(variable = VariableData("")), ExecutableBlock {
+    override var availableVariables: List<VariableData>
+) : Block(variable = VariableData("")), ExecutableBlock, VariableAwareBlock {
     var targetVarName by mutableStateOf("")
     var expression by mutableStateOf("")
     var error by mutableStateOf("")

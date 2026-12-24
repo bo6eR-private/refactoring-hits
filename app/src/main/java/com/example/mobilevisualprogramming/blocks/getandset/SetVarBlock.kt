@@ -10,13 +10,14 @@ import com.example.mobilevisualprogramming.main.VariableData
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
+import com.example.mobilevisualprogramming.main.VariableAwareBlock
 import java.util.*
 
 
 class SetVarBlock(
     override val variable: VariableData,
-    var availableVariables: List<VariableData>
-) : VarBlock(variable) {
+    override var availableVariables: List<VariableData>
+) : VarBlock(variable), VariableAwareBlock {
 
     private companion object {
         val CONTENT_PADDING = 8.dp
